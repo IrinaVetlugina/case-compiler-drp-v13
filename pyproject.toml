@@ -1,0 +1,68 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "case-compiler"
+version = "13.0.0"
+description = "Deterministic L7 Semantic Firewall, Zero-LLM Auto-Repair & Dated Record Protocol (DRP v1.3) for LLM pipelines, MCP & A2A agents."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "Dual License: CC BY-NC 4.0 / Paid Commercial License (polutshe@mail.ru)" }
+authors = [
+    { name = "Irina Vetlugina", email = "polutshe@mail.ru" }
+]
+keywords = [
+    "llm-guardrails",
+    "semantic-firewall",
+    "mcp",
+    "a2a",
+    "formal-verification",
+    "dated-record-method",
+    "ed25519",
+    "wasm",
+    "ebpf",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Legal Industry",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Security",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.optional-dependencies]
+crypto = ["cryptography>=42.0.0"]
+ui = ["gradio>=4.44.0"]
+dev = ["pytest>=8.0.0", "cryptography>=42.0.0"]
+all = ["cryptography>=42.0.0", "gradio>=4.44.0", "pytest>=8.0.0"]
+
+[project.urls]
+Homepage = "https://github.com/IrinaVetlugina/case-compiler-drp-v13"
+Repository = "https://github.com/IrinaVetlugina/case-compiler-drp-v13"
+Research = "https://doi.org/10.5281/zenodo.24516089"
+
+[project.scripts]
+case-compiler-server = "server_v13:main"
+case-compiler-mcp = "mcp_server_v13:serve_stdio"
+
+[tool.setuptools]
+py-modules = [
+    "case_compiler_v13",
+    "server_v13",
+    "mcp_server_v13",
+    "adapters_v13",
+    "app_v13",
+    "drp_a2a_demo_v13",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["."]
+python_files = ["test_*.py"]
+addopts = "-v"
