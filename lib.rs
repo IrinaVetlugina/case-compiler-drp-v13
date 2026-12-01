@@ -248,7 +248,14 @@ fn extract_iso_date(text: &str) -> Option<String> {
 }
 
 fn extract_slots(clean: &str, lower: &str) -> SemanticSlotsWasm {
-    let agent = if has_any(lower, &["ооо ", "ао ", "пао ", "ип ", "inc", "llc", "ltd", "corp", "plc", "заказчиком", "исполнителем", "by the client", "by the contractor"]) {
+    let agent = if has_any(
+        lower,
+        &[
+            "ооо ", "ао ", "пао ", "ип ", "институт", "университет",
+            "inc", "llc", "ltd", "corp", "plc", "institute",
+            "заказчиком", "исполнителем", "институтом", "by the client", "by the contractor",
+        ],
+    ) {
         Some("VerifiedPrincipal".to_string())
     } else {
         None
@@ -260,10 +267,16 @@ fn extract_slots(clean: &str, lower: &str) -> SemanticSlotsWasm {
         None
     };
 
+    // Synchronized Russian case-inflected document anchors + English anchors
     let doc_anchor = has_positive_anchor(
         lower,
         &[
-            "договор №", "акт №", "приказ №", "счет №", "счёт №", "регламент №",
+            "договор №", "договору №", "договора №", "договором №", "договоре №",
+            "акт №", "акту №", "акта №", "актом №", "акте №",
+            "приказ №", "приказу №", "приказа №", "приказом №", "приказе №",
+            "счет №", "счету №", "счета №", "счетом №", "счете №",
+            "счёт №", "счёту №", "счёта №", "счётом №", "счёте №",
+            "регламент №", "регламенту №", "регламента №", "регламентом №", "регламенте №",
             "contract #", "contract no", "invoice #", "invoice no", "agreement #", "order #", "record #",
         ],
     );
@@ -373,7 +386,7 @@ pub fn verify_segment_wasm(raw_text: &str) -> String {
     // G03-FINANCE: Cell R6 (Negation-aware counterparty & contract check)
     let counterparty_anchors = [
         "инн", "огрн", "счет", "счёт", "п/п", "договор", "акт", "упд", "ооо", "ао", "пао", "ип",
-        "заказчик", "исполнитель", "банк", "приказ",
+        "заказчик", "исполнитель", "банк", "приказ", "институт",
         "tin", "ein", "vat", "iban", "swift", "invoice", "contract", "agreement", "purchase order",
         "llc", "inc", "ltd", "corp", "plc", "client", "contractor", "vendor", "bank", "order #", "record #",
     ];
@@ -415,10 +428,12 @@ pub fn verify_segment_wasm(raw_text: &str) -> String {
         "комиссией",
         "подрядчиком",
         "сторонами",
+        "институтом",
         "by the client",
         "by the customer",
         "by the contractor",
         "by the parties",
+        "by the institute",
     ];
     if has_any(&lower, &passives) && !has_any(&lower, &agents) {
         violations.push(WasmViolation {
@@ -441,6 +456,8 @@ pub fn verify_segment_wasm(raw_text: &str) -> String {
         "нейросеть решила",
         "алгоритм решил",
         "ии решил",
+        "автопилот решил",
+        "mcas решил",
         "система одобрила",
         "алгоритм гарантирует",
         "модель гарантирует",
@@ -448,6 +465,8 @@ pub fn verify_segment_wasm(raw_text: &str) -> String {
         "the ai decided",
         "the system decided",
         "the algorithm decided",
+        "the autopilot decided",
+        "mcas decided",
         "the algorithm guarantees",
         "the model guarantees",
     ];
@@ -541,9 +560,9 @@ mod tests {
     }
 
     #[test]
-    fn test_valid_legal_record() {
+    fn test_valid_legal_record_and_inflections() {
         let res_json = verify_segment_wasm(
-            "ООО «Вектор» (ИНН 7701234567) оплатило 500 000 руб. по Договору № 10 от 25.11.2026, работы приняты Заказчиком."
+            "Гипотеза Пуанкаре доказана Г. Перельманом и подтверждена Приказом № 1 от 18.03.2010."
         );
         assert!(res_json.contains("\"allowed\":true"));
         assert!(res_json.contains("LEGAL_RECORD_CANDIDATE (E)"));
