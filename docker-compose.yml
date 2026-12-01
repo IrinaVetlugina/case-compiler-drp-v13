@@ -1,0 +1,24 @@
+services:
+  case-compiler-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: case-compiler-v13-gateway
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      CASE_FILTER_HOST: "0.0.0.0"
+      CASE_FILTER_PORT: "8080"
+      CASE_FILTER_API_KEY: "${CASE_FILTER_API_KEY:-change-me-enterprise-token}"
+      CASE_FILTER_SIGNING_KEY: "${CASE_FILTER_SIGNING_KEY:-change-me-hmac-secret-2026}"
+      CASE_FILTER_STATE_PATH: "/data/merkle_state.json"
+      CASE_FILTER_AUDIT_LOG: "/data/audit_log.jsonl"
+      # Optional: forward verified requests to upstream OpenAI/GigaChat/YandexGPT endpoint
+      UPSTREAM_LLM_URL: "${UPSTREAM_LLM_URL:-}"
+      UPSTREAM_LLM_KEY: "${UPSTREAM_LLM_KEY:-}"
+    volumes:
+      - case_compiler_data:/data
+
+volumes:
+  case_compiler_data:
